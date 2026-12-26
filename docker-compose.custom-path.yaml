@@ -1,0 +1,59 @@
+name: audiobookshelf
+
+services:
+  audiobookshelf:
+    image: audiobookshelf-local:${ABS_VERSION:-latest}
+    build:
+      context: .
+      dockerfile: Dockerfile.custom-path
+      args:
+        BASE_IMAGE: ghcr.io/underhax/audiobookshelf:${ABS_VERSION:-latest}
+        ROUTER_BASE_PATH: /audiobookshelf
+    container_name: audiobookshelf
+    hostname: audiobookshelf
+    restart: unless-stopped
+    init: true
+    user: "${APP_UID}:${APP_GID}"
+    read_only: true
+    ipc: private
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add: []
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1024M
+          pids: 100
+    mem_reservation: 128M
+    ulimits:
+      nofile:
+        soft: 2048
+        hard: 4096
+    tmpfs:
+      - /tmp:mode=1777,noexec,nosuid,nodev,size=256m
+      - /run:mode=1777,noexec,nosuid,nodev,size=16m
+      - /app/client-react/.next/cache:mode=1777,noexec,nosuid,nodev,size=128m
+    volumes:
+      - ./data/config:/config:rw
+      - ./data/metadata:/metadata:rw
+      - /etc/localtime:/etc/localtime:ro
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/probe"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    networks:
+      - frontend_gateway
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+networks:
+  frontend_gateway:
+    external: true

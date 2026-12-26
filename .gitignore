@@ -1,0 +1,10 @@
+*.out
+coverage.*
+
+.env
+
+*.md
+!README.md
+!.github/**/*.md
+
+data/
