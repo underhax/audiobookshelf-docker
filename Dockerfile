@@ -8,6 +8,7 @@ RUN set -eu && \
     mkdir -p /out/app \
              /out/config \
              /out/metadata \
+             /out/audiobooks \
              /out/etc/ssl \
              /out/lib \
              /out/usr/bin \
@@ -19,6 +20,7 @@ RUN set -eu && \
     chmod 0755 /out/app \
                /out/config \
                /out/metadata \
+               /out/audiobooks \
                /out/etc \
                /out/etc/ssl \
                /out/lib \

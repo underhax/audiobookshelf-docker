@@ -7,8 +7,7 @@ services:
       context: .
       dockerfile: Dockerfile.custom-path
       args:
-        BASE_IMAGE: ghcr.io/underhax/audiobookshelf:${ABS_VERSION:-latest}
-        ROUTER_BASE_PATH: /audiobookshelf
+        ABS_VERSION: ${ABS_VERSION:-latest}
     container_name: audiobookshelf
     hostname: audiobookshelf
     restart: unless-stopped
@@ -39,6 +38,7 @@ services:
     volumes:
       - ./data/config:/config:rw
       - ./data/metadata:/metadata:rw
+      - ./data/audiobooks:/audiobooks:rw
       - /etc/localtime:/etc/localtime:ro
     healthcheck:
       test: ["CMD", "/usr/local/bin/probe"]

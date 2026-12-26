@@ -1,7 +1,6 @@
-ARG BASE_IMAGE=ghcr.io/underhax/audiobookshelf:3.0.1
-FROM ${BASE_IMAGE}
+ARG ABS_VERSION
+FROM ghcr.io/underhax/audiobookshelf:${ABS_VERSION}
 
-ARG ROUTER_BASE_PATH=/audiobookshelf
-ENV ROUTER_BASE_PATH="${ROUTER_BASE_PATH}"
+ENV ROUTER_BASE_PATH="/change-custom-path"
 
 RUN ["/usr/local/bin/node", "--input-type=module", "-e", "import fs from 'node:fs'; import path from 'node:path'; import { getConfiguredBasePath, rewriteBuildBasePath } from '/app/client-react/scripts/rewriteBuildBasePath.mjs'; const distDir = '/app/client-react/.next'; const snapshotDir = path.join(distDir, 'abs-base-path-snapshot'); const manifestPath = path.join(snapshotDir, 'snapshot-manifest.json'); const statePath = path.join(distDir, 'abs-base-path.json'); const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')); const targets = manifest.files.map((rel) => path.join(distDir, rel)); if (fs.existsSync(statePath)) targets.push(statePath); for (const filePath of targets) { if (fs.existsSync(filePath)) fs.chmodSync(filePath, 0o644); } rewriteBuildBasePath(distDir, getConfiguredBasePath()); if (fs.existsSync(statePath) && !targets.includes(statePath)) targets.push(statePath); for (const filePath of targets) { if (fs.existsSync(filePath)) fs.chmodSync(filePath, 0o444); } fs.rmSync(snapshotDir, { recursive: true, force: true });"]
